@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NextBelt — Calendário de Conteúdo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #FAFAF7;
+}
+
+.nb-root {
+  font-family: 'DM Sans', sans-serif;
+  background: #FAFAF7;
+  color: #1C1C1A;
+  padding: 48px 32px 64px;
+  border-radius: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.nb-header {
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #E4E1D8;
+}
+
+.nb-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8C8878;
+  margin-bottom: 10px;
+}
+
+.nb-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 42px;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: #1C1C1A;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.nb-subtitle {
+  font-size: 14.5px;
+  color: #6B6858;
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+.nb-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 36px 0 16px;
+}
+
+.nb-divider:first-child { margin-top: 0; }
+
+.nb-divider-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  background: #1C1C1A;
+  padding: 6px 14px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+
+.nb-divider-line {
+  flex: 1;
+  height: 1px;
+  background: #E4E1D8;
+}
+
+.nb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nb-card {
+  background: #FFFFFF;
+  border: 1px solid #E4E1D8;
+  border-radius: 12px;
+  padding: 24px 28px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.nb-card:hover { border-color: #C9C4B2; }
+.nb-card.open { border-color: #2B5BEE; }
+
+.nb-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.nb-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8C8878;
+}
+
+.nb-post-num {
+  font-family: 'Anton', sans-serif;
+  font-size: 15px;
+  color: #2B5BEE;
+}
+
+.nb-date {
+  color: #55523F;
+}
+
+.nb-format {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  border: 1px solid #DAD6C8;
+  color: #55523F;
+}
+
+.nb-theme {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.32;
+  color: #1C1C1A;
+  margin-bottom: 18px;
+}
+
+.nb-hook {
+  font-size: 13.5px;
+  color: #6B6858;
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.nb-cta {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1C1C1A;
+  background: #F1EEE3;
+  padding: 5px 12px;
+  border-radius: 100px;
+}
+
+.nb-toggle-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #A39B7E;
+  margin-top: 18px;
+}
+
+.nb-expand {
+  display: none;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px dashed #E4E1D8;
+}
+
+.nb-card.open .nb-expand { display: block; }
+
+.nb-field { margin-bottom: 22px; }
+.nb-field:last-child { margin-bottom: 0; }
+
+.nb-field-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.nb-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #A39B7E;
+}
+
+.nb-copy-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #55523F;
+  background: #F1EEE3;
+  border: 1px solid #DAD6C8;
+  border-radius: 6px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.nb-copy-btn:hover { background: #E4E1D8; }
+
+.nb-textarea {
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #2A2A26;
+  background: #FBFAF6;
+  border: 1px solid #E4E1D8;
+  border-radius: 8px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.nb-textarea:focus {
+  outline: none;
+  border-color: #2B5BEE;
+  background: #FFFFFF;
+}
+
+/* Campos editáveis inline (data, formato, tema, gancho) */
+.nb-editable {
+  outline: none;
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin: -1px -4px;
+  border-bottom: 1px dashed transparent;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.nb-editable:hover {
+  border-color: #C9C4B2;
+}
+
+.nb-editable:focus {
+  border-color: #2B5BEE;
+  background: #F4F7FF;
+}
+
+.nb-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.nb-save-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2B8C4A;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nb-save-status.show { opacity: 1; }
+
+.nb-reset-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #A39B7E;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.nb-reset-btn:hover { color: #55523F; }
+
+@media (max-width: 600px) {
+  .nb-root { padding: 32px 20px 48px; }
+  .nb-title { font-size: 32px; }
+  .nb-card { padding: 20px 18px; }
+}
+</style>
+</head>
+<body>
+<div class="nb-root">
+  <div class="nb-header">
+    <div class="nb-eyebrow">Calendário de conteúdo</div>
+    <div class="nb-title">NextBelt</div>
+    <div class="nb-subtitle">8 posts · 4 semanas · clique nos textos para editar — as alterações são salvas automaticamente neste navegador.</div>
+  </div>
+
+  <div id="nbContent"></div>
+</div>
+
+<script>
+const CTA = "Chama no direct e a gente te mostra como funciona";
+
+const weeks = [
+  {
+    label: "Semana 1",
+    posts: [
+      {
+        num: 1, date: "Ter · 07/07", format: "Estático",
+        theme: "POV: 23h58, você devia estar dormindo, mas tá rolando o WhatsApp tentando lembrar quem pagou a mensalidade esse mês.",
+        hook: "Print de WhatsApp às 23h58, promessa de pagamento e olheira do professor.",
+        caption: "POV: 23h58, você devia estar dormindo, mas tá rolando o WhatsApp tentando lembrar quem pagou a mensalidade esse mês.\n\nFaixa-preta no tatame. Faixa branca na gestão. Acontece.\n\n#NextBelt #RotinaDeProfessor #JiuJitsu",
+        slides: [
+          "POV: 23h58, você devia estar dormindo, mas tá rolando o WhatsApp tentando lembrar quem pagou a mensalidade esse mês."
+        ]
+      },
+      {
+        num: 2, date: "Qui · 09/07", format: "Carrossel",
+        theme: "6 coisas que você não devia estar fazendo às 22h (mas provavelmente tá)",
+        hook: "Lista viral de 6 slides sobre tarefas manuais que o app resolve sozinho.",
+        caption: "Ensinar jiu-jitsu já cansa o suficiente. A gestão não devia ser o segundo treino do seu dia.\n\nArrasta e descobre o que muda quando isso sai da sua cabeça e vai pro app.",
+        slides: [
+          "6 coisas que você não devia estar fazendo às 22h (mas provavelmente tá)",
+          "1. Procurando no caderno quem já pagou a mensalidade.",
+          "2. Rolando 40 mensagens de grupo pra achar o horário que combinou com um aluno só.",
+          "3. Tentando lembrar se o Ricardo evoluiu na guarda ou se você só acha que sim.",
+          "4, 5 e 6: repete tudo isso amanhã, e depois, e depois.",
+          "Ou você para de fazer isso às 22h e deixa o NextBelt fazer isso o dia inteiro, automaticamente."
+        ]
+      }
+    ]
+  },
+  {
+    label: "Semana 2",
+    posts: [
+      {
+        num: 3, date: "Seg · 13/07", format: "Estático",
+        theme: "Tem dois tipos de professor de jiu-jitsu.",
+        hook: "Meme de personalidade: o que sabe os números e o que jura que sabe.",
+        caption: "Tem dois tipos de professor de jiu-jitsu:\n\nO que sabe exatamente quantos alunos treinaram essa semana.\nE o que jura que sabe, mas nunca teria coragem de apostar nisso.\n\nSe você se encaixou no segundo, bora resolver isso hoje mesmo.",
+        slides: [
+          "Tem dois tipos de professor de jiu-jitsu."
+        ]
+      },
+      {
+        num: 4, date: "Qua · 15/07", format: "Carrossel",
+        theme: "3 sinais de que sua academia tá pedindo socorro (mesmo você achando que tá tudo sob controle)",
+        hook: "5 slides com autodiagnóstico rápido e bem-humorado.",
+        caption: "Gestão boa não é sobre virar 'empresário'. É sobre não perder tempo (nem aluno) com coisa que um app resolve em segundos.\n\nQuantos sinais bateram com você? Confessa aí embaixo.",
+        slides: [
+          "3 sinais de que sua academia tá pedindo socorro (mesmo você achando que tá tudo sob controle)",
+          "1. Se alguém perguntar 'quantos alunos faltaram esse mês', sua resposta é 'uns... vários?'",
+          "2. Seu controle financeiro é uma calculadora, uma promessa e uma fé enorme.",
+          "3. O feedback que você dá pro aluno é só de boca — e some da cabeça de vocês dois em uma semana.",
+          "Bateu 1, 2 ou os 3? Foi pra isso que a gente criou o NextBelt."
+        ]
+      }
+    ]
+  },
+  {
+    label: "Semana 3",
+    posts: [
+      {
+        num: 5, date: "Ter · 21/07", format: "Estático",
+        theme: "Academias que acompanham a evolução individual do aluno perdem muito menos gente nos primeiros 6 meses.",
+        hook: "Estatística de retenção de alunos com virada de humor no final.",
+        caption: "Academias que acompanham a evolução individual do aluno perdem muito menos gente nos primeiros 6 meses.\n\nO NextBelt registra o progresso de cada aluno. Pra ele ver. Pra você também (porque você também esquece, admite).",
+        slides: [
+          "Academias que acompanham a evolução individual do aluno perdem muito menos gente nos primeiros 6 meses."
+        ]
+      },
+      {
+        num: 6, date: "Qui · 23/07", format: "Carrossel",
+        theme: "Aluno sem feedback é treino sem propósito. Simples assim.",
+        hook: "5 slides explicando a feature com narrativa de evolução do aluno.",
+        caption: "Retenção de aluno não é sorte. É acompanhamento.\n\nA gente junta ensino e gestão de evolução no mesmo lugar. Arrasta pra ver como.",
+        slides: [
+          "Aluno sem feedback é treino sem propósito. Simples assim.",
+          "No NextBelt, cada evolução técnica fica registrada — postura, golpes, pontos de melhoria.",
+          "Feedback individual: o aluno enxerga a própria jornada, não só sente ela.",
+          "Feedback em grupo: ajusta o plano de aula da turma inteira em segundos, sem depender da memória.",
+          "Aluno engajado. Evolução visível. E você com menos trabalho manual pra registrar tudo isso."
+        ]
+      }
+    ]
+  },
+  {
+    label: "Semana 4",
+    posts: [
+      {
+        num: 7, date: "Seg · 27/07", format: "Estático",
+        theme: "\"Pix caiu\" é a frase mais mentirosa do jiu-jitsu depois de \"só mais um round\".",
+        hook: "Notificação estilizada de Pix com legenda irônica sobre fiado.",
+        caption: "\"Pix caiu\" é a frase mais mentirosa do jiu-jitsu depois de \"só mais um round\".\n\nChega de ficar de refém da palavra do aluno. Gestão financeira automática, sem virar contador nas horas vagas.",
+        slides: [
+          "\"Pix caiu\" é a frase mais mentirosa do jiu-jitsu depois de \"só mais um round\"."
+        ]
+      },
+      {
+        num: 8, date: "Qua · 29/07", format: "Carrossel",
+        theme: "Lembra daquele professor às 23h58 rolando o WhatsApp? Ele mudou.",
+        hook: "6 slides de storytelling mostrando a jornada até o professor tranquilo.",
+        caption: "Toda faixa-preta começou desorganizada. A diferença tá no caminho que você escolhe pra evoluir — no tatame e na gestão.\n\nBora subir de faixa nos dois? O próximo passo é seu.",
+        slides: [
+          "Lembra daquele professor às 23h58 rolando o WhatsApp? Ele mudou.",
+          "Fase branca: caderno rasurado, planilha que só ele entende, memória como plano B.",
+          "Fase azul: perceber que tava perdendo tempo (e aluno) por desorganização.",
+          "Fase roxa: descobrir uma ferramenta feita pra quem vive de tatame, não de Excel.",
+          "Fase marrom: presença automática, progresso visível, financeiro em dia — sem esforço extra.",
+          "Fase preta: 23h58 e ele já tá dormindo. O NextBelt cuidou do resto."
+        ]
+      }
+    ]
+  }
+];
+
+const STORAGE_KEY = "nextbelt_calendar_overrides_v1";
+
+function loadOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function saveOverrides() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(overrides));
+  } catch (err) {}
+}
+
+function updateOverride(num, field, value) {
+  if (!overrides[num]) overrides[num] = {};
+  overrides[num][field] = value;
+  saveOverrides();
+  showSavedIndicator(num);
+}
+
+function resetOverride(num) {
+  delete overrides[num];
+  saveOverrides();
+  render();
+}
+
+const saveTimers = new Map();
+
+function showSavedIndicator(num) {
+  const el = document.querySelector(`.nb-save-status[data-num="${num}"]`);
+  if (!el) return;
+  el.textContent = "Salvo";
+  el.classList.add("show");
+  clearTimeout(saveTimers.get(num));
+  saveTimers.set(num, setTimeout(() => el.classList.remove("show"), 1200));
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+let overrides = loadOverrides();
+const contentEl = document.getElementById("nbContent");
+
+function getPostData(p) {
+  const ov = overrides[p.num] || {};
+  return {
+    date: ov.date ?? p.date,
+    format: ov.format ?? p.format,
+    theme: ov.theme ?? p.theme,
+    hook: ov.hook ?? p.hook,
+    caption: ov.caption ?? p.caption,
+    slidesText: ov.slidesText ?? p.slides.map((s, i) => `Slide ${i + 1}: ${s}`).join("\n\n")
+  };
+}
+
+function render() {
+  contentEl.innerHTML = "";
+
+  weeks.forEach(w => {
+    const divider = document.createElement("div");
+    divider.className = "nb-divider";
+    divider.innerHTML = `<span class="nb-divider-label">${escapeHtml(w.label)}</span><span class="nb-divider-line"></span>`;
+    contentEl.appendChild(divider);
+
+    const list = document.createElement("div");
+    list.className = "nb-list";
+
+    w.posts.forEach(p => {
+      const d = getPostData(p);
+      const card = document.createElement("div");
+      card.className = "nb-card";
+
+      card.innerHTML = `
+        <div class="nb-card-top">
+          <div class="nb-card-meta">
+            <span class="nb-post-num">${String(p.num).padStart(2, "0")}</span>
+            <span class="nb-date nb-editable" contenteditable="true" spellcheck="false" data-num="${p.num}" data-field="date">${escapeHtml(d.date)}</span>
+          </div>
+          <span class="nb-format nb-editable" contenteditable="true" spellcheck="false" data-num="${p.num}" data-field="format">${escapeHtml(d.format)}</span>
+        </div>
+        <div class="nb-theme nb-editable" contenteditable="true" spellcheck="false" data-num="${p.num}" data-field="theme">${escapeHtml(d.theme)}</div>
+        <div class="nb-hook nb-editable" contenteditable="true" spellcheck="false" data-num="${p.num}" data-field="hook">${escapeHtml(d.hook)}</div>
+        <span class="nb-cta">${escapeHtml(CTA)}</span>
+        <div class="nb-toggle-hint">Clique para expandir legenda e textos dos slides</div>
+        <div class="nb-expand">
+          <div class="nb-field">
+            <div class="nb-field-top">
+              <span class="nb-label">Legenda</span>
+              <button class="nb-copy-btn" type="button" data-copy="caption-${p.num}">Copiar</button>
+            </div>
+            <textarea class="nb-textarea" id="caption-${p.num}" rows="5" data-num="${p.num}" data-field="caption">${escapeHtml(d.caption)}</textarea>
+          </div>
+          <div class="nb-field">
+            <div class="nb-field-top">
+              <span class="nb-label">Textos dos slides</span>
+              <button class="nb-copy-btn" type="button" data-copy="slides-${p.num}">Copiar</button>
+            </div>
+            <textarea class="nb-textarea" id="slides-${p.num}" rows="6" data-num="${p.num}" data-field="slidesText">${escapeHtml(d.slidesText)}</textarea>
+          </div>
+          <div class="nb-card-actions">
+            <button class="nb-reset-btn" type="button" data-reset="${p.num}">Restaurar original</button>
+            <span class="nb-save-status" data-num="${p.num}">Salvo</span>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".nb-copy-btn") || e.target.closest(".nb-reset-btn") || e.target.closest(".nb-editable") || e.target.tagName === "TEXTAREA") return;
+        card.classList.toggle("open");
+      });
+
+      list.appendChild(card);
+    });
+
+    contentEl.appendChild(list);
+  });
+}
+
+render();
+
+// Salva edições de campos contenteditable e textareas
+contentEl.addEventListener("input", (e) => {
+  const target = e.target;
+  const num = target.getAttribute("data-num");
+  const field = target.getAttribute("data-field");
+  if (!num || !field) return;
+  const value = target.tagName === "TEXTAREA" ? target.value : target.textContent;
+  updateOverride(num, field, value);
+});
+
+// Impede quebra de linha ao pressionar Enter nos campos de linha única
+contentEl.addEventListener("keydown", (e) => {
+  if (e.target.matches(".nb-editable") && e.key === "Enter") {
+    e.preventDefault();
+    e.target.blur();
+  }
+});
+
+// Botão copiar
+contentEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".nb-copy-btn");
+  if (!btn) return;
+  e.stopPropagation();
+  const targetId = btn.getAttribute("data-copy");
+  const textarea = document.getElementById(targetId);
+  textarea.select();
+  textarea.setSelectionRange(0, 999999);
+  try {
+    document.execCommand("copy");
+  } catch (err) {}
+  const original = btn.textContent;
+  btn.textContent = "Copiado!";
+  setTimeout(() => { btn.textContent = original; }, 1500);
+});
+
+// Botão restaurar original
+contentEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".nb-reset-btn");
+  if (!btn) return;
+  e.stopPropagation();
+  const num = btn.getAttribute("data-reset");
+  resetOverride(num);
+});
+</script>
+</body>
+</html>
